@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>🎰 Slot Machine with Luck</title>
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding-top: 40px;
+}
+
+.slot-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.slot {
+  width: 120px;
+  height: 120px;
+  background: black;
+  border: 4px solid gold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+button {
+  padding: 15px 40px;
+  font-size: 20px;
+  background: gold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: orange;
+}
+
+#result {
+  margin-top: 15px;
+  font-size: 24px;
+}
+
+.panel {
+  margin-bottom: 15px;
+  font-size: 20px;
+}
+input[type=range] {
+  width: 200px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎰 Slot Machine</h1>
+
+<div class="panel">💰 Баланс: <span id="balance">1000</span> монет</div>
+
+<div class="panel">
+  🍀 Удача: <span id="luckValue">50</span>%
+  <br>
+  <input type="range" id="luckSlider" min="0" max="100" value="50">
+</div>
+
+<div class="slot-container">
+  <div class="slot" id="s1">🍒</div>
+  <div class="slot" id="s2">🍋</div>
+  <div class="slot" id="s3">🍉</div>
+</div>
+
+<button onclick="spin()">SPIN (10 монет)</button>
+<div id="result"></div>
+
+<script>
+const symbols = ["🍒", "🍋", "🍉", "⭐", "💎", "🔔"];
+let balance = 1000;
+
+const luckSlider = document.getElementById("luckSlider");
+const luckValue = document.getElementById("luckValue");
+
+luckSlider.oninput = () => {
+  luckValue.textContent = luckSlider.value;
+};
+
+function randomSymbol(luck) {
+  // luck 0–100 → шанс совпадения
+  if (Math.random() < luck / 300) {
+    return "💎"; // чаще при удаче
+  }
+  return symbols[Math.floor(Math.random() * symbols.length)];
+}
+
+function spin() {
+  if (balance < 10) {
+    document.getElementById("result").textContent = "❌ Нет денег!";
+    return;
+  }
+
+  balance -= 10;
+  updateBalance();
+
+  const luck = luckSlider.value;
+
+  const s1 = randomSymbol(luck);
+  const s2 = randomSymbol(luck);
+  const s3 = randomSymbol(luck);
+
+  document.getElementById("s1").textContent = s1;
+  document.getElementById("s2").textContent = s2;
+  document.getElementById("s3").textContent = s3;
+
+  const result = document.getElementById("result");
+
+  if (s1 === s2 && s2 === s3) {
+    const win = 200;
+    balance += win;
+    result.textContent = "🎉 JACKPOT! +" + win;
+    result.style.color = "gold";
+  } 
+  else if (s1 === s2 || s2 === s3 || s1 === s3) {
+    const win = 30;
+    balance += win;
+    result.textContent = "🙂 Маленький выигрыш +" + win;
+    result.style.color = "lightgreen";
+  } 
+  else {
+    result.textContent = "😢 Проигрыш";
+    result.style.color = "red";
+  }
+
+  updateBalance();
+}
+
+function updateBalance() {
+  document.getElementById("balance").textContent = balance;
+}
+</script>
+
+</body>
+</html>
